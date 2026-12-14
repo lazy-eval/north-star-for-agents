@@ -1,0 +1,43 @@
+# The north star, in the form a machine can check.
+# NORTH_STAR.md says the same thing in prose for people and agents.
+# review/check.py reads this file on every change.
+
+name: Sample orders warehouse
+
+goal: >
+  A governed, automated warehouse where review keeps pace with development,
+  people steer the roadmap, and no human in the loop is the bottleneck.
+
+# What "trustworthy" means here, as checks.
+trustworthy:
+  require_owner: true          # every model names an owning team in meta.owner
+  require_contract: true       # every model enforces its column contract
+  key_tests: [unique, not_null]  # the model's first column (its key) carries both tests
+
+# Out of scope this quarter. A change that matches is blocked, with the reason.
+non_goals:
+  - paths: ["models/experimental/*"]
+    reason: No experimental models this quarter. Propose them in the roadmap instead.
+  - keywords: [streaming, real_time]
+    reason: Real-time pipelines are out of scope this quarter.
+
+# Rules that hold for every change, with no exceptions.
+invariants:
+  pii:
+    allowed_schemas: [restricted]   # a column tagged pii may only live in these schemas
+
+# Which changes the automated check may approve, and which need a person.
+review:
+  auto_approve:
+    max_changed_files: 5
+    max_changed_lines: 200
+  needs_human:
+    - paths: ["models/finance/*"]
+      reason: Finance metrics feed external reporting. A person signs these off.
+    - paths: ["north_star.yaml", "NORTH_STAR.md"]
+      reason: Changing the north star is a strategy decision, not a code change.
+
+# When an agent should stop and ask instead of fixing forward.
+stop:
+  max_models_per_change: 3
+  reason: A fix that touches more than 3 models is a redesign. Stop and ask.

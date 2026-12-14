@@ -1,0 +1,26 @@
+name: North star review
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml pytest
+      - name: Test the check itself
+        run: pytest -q
+      - name: Review this change against the north star
+        id: north_star
+        run: python review/check.py --base "origin/${{ github.base_ref }}"
+      # BLOCK fails the job above (exit code 2). HUMAN passes, and the verdict is in the job summary;
+      # pair it with a required review from CODEOWNERS on the paths north_star.yaml says need a person.

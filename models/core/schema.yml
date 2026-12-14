@@ -1,0 +1,28 @@
+version: 2
+models:
+  - name: fct_orders
+    config: {schema: core, contract: {enforced: true}}
+    meta: {owner: data-core}
+    columns:
+      - name: order_id
+        data_type: bigint
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_type: bigint
+      - name: order_total
+        data_type: numeric(12,2)
+      - name: ordered_at
+        data_type: timestamp
+
+  - name: dim_customers
+    config: {schema: restricted, contract: {enforced: true}}
+    meta: {owner: data-core}
+    columns:
+      - name: customer_id
+        data_type: bigint
+        data_tests: [unique, not_null]
+      - name: email
+        data_type: varchar
+        tags: [pii]
+      - name: city
+        data_type: varchar

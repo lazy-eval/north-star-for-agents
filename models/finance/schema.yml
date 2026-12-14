@@ -1,0 +1,11 @@
+version: 2
+models:
+  - name: fct_daily_revenue
+    config: {schema: finance, contract: {enforced: true}}
+    meta: {owner: data-finance}
+    columns:
+      - name: revenue_date
+        data_type: date
+        data_tests: [unique, not_null]
+      - name: revenue
+        data_type: numeric(14,2)
